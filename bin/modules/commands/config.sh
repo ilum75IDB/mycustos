@@ -3,7 +3,7 @@
 # Original project: https://github.com/ilum75IDB/mycustos
 #
 # "mycustos config show":           effective configuration, with the origin of each value
-# "mycustos config migrate FILE":   convert a legacy backup.conf (planned)
+# "mycustos config migrate FILE":   import an existing configuration file (planned)
 # Sourced by bin/mycustos.
 #
 # Output of "config show", one line per key in schema order:
@@ -17,14 +17,14 @@ cmd_config() {
   [ $# -eq 0 ] || shift
   case "$sub" in
     show)
-      [ $# -eq 0 ] || die_usage "config show: unknown argument: $1"
+      [ $# -eq 0 ] || die_usage cli.cmd_unknown_argument 'config show' "$1"
       _mc_config_show ;;
     migrate)
-      die "$MC_EX_UNAVAILABLE" "config migrate is not implemented yet in mycustos $MYCUSTOS_VERSION" ;;
+      die "$MC_EX_UNAVAILABLE" cli.not_implemented 'config migrate' "$MYCUSTOS_VERSION" ;;
     '')
-      die_usage 'config: missing sub-command (show or migrate)' ;;
+      die_usage cli.missing_subcommand config 'show, migrate' ;;
     *)
-      die_usage "config: unknown sub-command: $sub" ;;
+      die_usage cli.unknown_subcommand config "$sub" ;;
   esac
 }
 
@@ -41,7 +41,7 @@ _mc_config_show() {
     (( ${#line} > width )) && width=${#line}
   done
   (( width <= 40 )) || width=40   # long paths would push every origin far right
-  msg "# mycustos config show - $MC_CONFIG_FILE"
+  msg "# mycustos config show - $(mc_config_files_desc)"
   local i
   for i in "${!MC_CONFIG_KEYS[@]}"; do
     printf '%-*s  # %s\n' "$width" "${lines[i]}" "${MC_CONF_ORIGIN[${MC_CONFIG_KEYS[i]}]}"

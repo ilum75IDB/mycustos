@@ -6,6 +6,37 @@ and the project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- Localised terminal messages: English, Italian, Spanish, German, French and
+  Romanian, in catalogs `bin/modules/locale/<code>.msg` (read, never sourced).
+  Language from `--lang`, `MYCUSTOS_LANGUAGE`, the new key `language=` or the
+  system locale, falling back to English. Adding a language means adding a file.
+  Logs, summary, flags, statuses and configuration keys stay in English (#13).
+- `core/target.sh`: identity of the instance reached (MySQL or MariaDB first, then
+  hostname, port, socket, datadir and server UUID or server id), compared with the
+  new optional keys `expect_hostname`, `expect_port`, `expect_datadir`,
+  `expect_server_uuid`, `expect_server_id` and with `mysql_socket` (#6).
+- `core/topology.sh`: role of the node. Backup only on a single instance or on
+  the Group Replication PRIMARY; a SECONDARY is skipped; Galera, an unreadable or
+  inconsistent group and an unreadable `wsrep_on` are refused (#7).
+- `mycustos inspect`: which instance is reached and what a backup would do there,
+  as stable `KEY=value` lines for scripts; read-only (#8).
+- `preflight`: with `--test-connection`, identity and topology checks (a SECONDARY
+  is a warning, a rejected target exits with `9`); copy-ready fix commands for a
+  missing configuration or credentials file, a key to change or to add, a missing
+  compressor, and the `expect_*` lines on a host with several MySQL servers (#9).
+- `core/engine.sh`: the engine detection, shared by `preflight` and `inspect`.
+- Exit code `9`: wrong or unsupported target.
+- `core/config.sh`: an unsafe `mycustos.conf` is refused with exit `3` (symbolic
+  link, owner other than the running user or root, writable by group or others),
+  with the `chmod`/`chown` that fixes it (#10).
+- Optional `mycustos.local.conf`, read after `mycustos.conf` and overriding it key
+  by key, so the main file can be shared by every server and the local one holds
+  only what a server customises; same rules and safety checks, origins shown by
+  `config show`, fix commands of `preflight` aimed at it; template
+  `config/mycustos.local.conf.example` (#15).
+
 ## [0.2.0] - 2026-10-23
 
 ### Added

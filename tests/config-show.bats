@@ -89,7 +89,7 @@ line() {
 }
 
 @test "config migrate is not implemented yet: exit 69" {
-  run "$MYCUSTOS" --home "$BASE" config migrate /tmp/backup.conf
+  run "$MYCUSTOS" --home "$BASE" config migrate /tmp/old.conf
   [ "$status" -eq 69 ]
   [[ "$output" == *"config migrate is not implemented yet"* ]]
 }
@@ -97,7 +97,7 @@ line() {
 @test "missing or unknown sub-command: exit 2" {
   run "$MYCUSTOS" --home "$BASE" config
   [ "$status" -eq 2 ]
-  [[ "$output" == *"config: missing sub-command (show or migrate)"* ]]
+  [[ "$output" == *"config: missing sub-command (show, migrate)"* ]]
   run "$MYCUSTOS" --home "$BASE" config list
   [ "$status" -eq 2 ]
   [[ "$output" == *"config: unknown sub-command: list"* ]]

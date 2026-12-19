@@ -14,15 +14,21 @@ mc_test_load_core() {
   MYCUSTOS_HOME="$BASE"
   MC_OPT_CONFIG=''
   source "$MYCUSTOS_MODULES/core/errors.sh"
+  source "$MYCUSTOS_MODULES/core/i18n.sh"
   source "$MYCUSTOS_MODULES/core/common.sh"
   source "$MYCUSTOS_MODULES/core/log.sh"
   source "$MYCUSTOS_MODULES/core/config.sh"
   source "$MYCUSTOS_MODULES/core/auth.sh"
+  source "$MYCUSTOS_MODULES/core/target.sh"
+  source "$MYCUSTOS_MODULES/core/topology.sh"
+  source "$MYCUSTOS_MODULES/core/engine.sh"
 }
 
-# Writes the given lines to <base>/config/mycustos.conf.
+# Writes the given lines to <base>/config/mycustos.conf (never writable by
+# group or others, whatever the umask: core/config.sh would refuse it).
 mc_test_conf() {
   printf '%s\n' "$@" > "$BASE/config/mycustos.conf"
+  chmod go-w "$BASE/config/mycustos.conf"
 }
 
 # Prints the collected configuration errors, one per line.
