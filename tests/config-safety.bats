@@ -80,6 +80,14 @@ load_rc() {
   [[ "$output" == *"permissions too open"* ]]
 }
 
+@test "a file whose permissions cannot be read is refused" {
+  ls() { return 1; }
+  load_rc
+  unset -f ls
+  [ "$rc" -eq 1 ]
+  [[ "$(mc_test_errors)" == *"permissions too open"* ]]
+}
+
 @test "the suggested command quotes the path and really fixes the file" {
   mkdir -p "$BASE/my conf"
   cp -p "$CONF" "$BASE/my conf/mycustos.conf"

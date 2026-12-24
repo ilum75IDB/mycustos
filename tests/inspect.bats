@@ -145,7 +145,7 @@ value() {
 @test "mysql client missing: exit 4" {
   local tpath="$BATS_TEST_TMPDIR/path" u
   mkdir -p "$tpath"
-  for u in bash readlink dirname basename id awk grep sed mktemp rm rmdir; do
+  for u in bash readlink dirname basename id awk grep sed ls mktemp rm rmdir; do
     ln -s "$(command -v "$u")" "$tpath/$u"
   done
   run env PATH="$tpath" "$MYCUSTOS" --home "$BASE" inspect
