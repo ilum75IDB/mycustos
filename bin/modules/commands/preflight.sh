@@ -80,7 +80,7 @@ _pf_missing_config() {
   local example="${MYCUSTOS_MODULES%/bin/modules}/config/mycustos.conf.example" hints=()
   say pf.header '-'
   if [ -r "$example" ]; then
-    hints+=("$(mc_t pf.hint_copy_example)" "cp -p -- $(_pf_q "$example") $(_pf_q "$MC_CONFIG_FILE")")
+    hints+=("$(mc_t pf.hint_copy_example)" "(umask 027 && cp -- $(_pf_q "$example") $(_pf_q "$MC_CONFIG_FILE"))")
   fi
   if mc_is_implemented setup; then
     hints+=("$(mc_t pf.hint_setup)" "mycustos setup")

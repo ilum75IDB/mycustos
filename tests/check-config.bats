@@ -20,6 +20,7 @@ check() {
 
 @test "the shipped example is valid" {
   cp "$REPO/config/mycustos.conf.example" "$CONF"
+  chmod 640 "$CONF"
   check
   [ "$status" -eq 0 ]
   [[ "$output" == "mycustos check-config - $CONF"* ]]
@@ -113,6 +114,7 @@ check() {
 
 @test "--config selects another file" {
   printf 'config_schema=1\n' > "$BASE/other.conf"
+  chmod 640 "$BASE/other.conf"
   run "$MYCUSTOS" --home "$BASE" --config "$BASE/other.conf" check-config
   [ "$status" -eq 0 ]
   [[ "$output" == "mycustos check-config - $BASE/other.conf"* ]]
@@ -120,6 +122,7 @@ check() {
 
 @test "read-only: nothing created or changed" {
   cp "$REPO/config/mycustos.conf.example" "$CONF"
+  chmod 640 "$CONF"
   before=$(find "$BASE" -exec ls -ld {} + | sort)
   check
   [ "$status" -eq 0 ]

@@ -96,7 +96,7 @@ with `engine=auto`, shows which engine the server edition selects. A Group
 Replication SECONDARY is a warning: the backup would be skipped there.
 
 When a problem can be fixed with a command, the hint **is** that command, ready to
-copy; preflight never runs it. For example: `cp -p -- … mycustos.conf.example …` when
+copy; preflight never runs it. For example: `(umask 027 && cp -- … mycustos.conf.example …)` when
 the configuration is missing, `sed -i -E 's|^…KEY=.*|KEY=value|' …` for a key to change
 (also when it is commented out), `printf '%s\n' KEY=value >> …` for a key that is not
 there. On a host with more than one MySQL server and no expected identity, it prints
@@ -213,7 +213,8 @@ which documents every key.
 - `config_schema` versions the file format: it changes only when the format does.
 - Both files must be safe, because whoever edits it decides where the backups go and
   which credentials are used: a regular file (not a symbolic link), owned by the
-  user running mycustos or by root, not writable by group or others. Otherwise every
+  user running mycustos or by root, with permissions no wider than `640` (the owner
+  reads and writes, the group may only read, others have no access). Otherwise every
   command stops with exit `3` and prints the `chmod`/`chown` that fixes it.
 
 ### Expected identity of the instance

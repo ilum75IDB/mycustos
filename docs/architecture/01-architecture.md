@@ -265,7 +265,8 @@ language=
 - Exit codes and their meaning live in `core/errors.sh`.
 - **The file must be safe** (#10): it is refused when it is not a regular file, when it
   is a symlink, when its owner is neither the user running mycustos nor root, or when it
-  is writable by the group or by others. Even though it is never executed, whoever
+  has permissions wider than `640` (the group may only read it, others have no access,
+  not even to read). Even though it is never executed, whoever
   edits it decides *where* the data goes and *which* credentials are used. Every
   violation is a configuration error (exit 3) that prints the `chmod`/`chown` fixing
   it; the checks use `[ -O ]` and `ls -ln`, portable across GNU and BSD.
@@ -401,7 +402,7 @@ The directories of earlier backups are never removed by this logic. The check li
 
 For each problem, `preflight` **suggests** the command that fixes it, and never runs it:
 
-- missing configuration: `cp -p -- config/mycustos.conf.example config/mycustos.conf`;
+- missing configuration: `(umask 027 && cp -- config/mycustos.conf.example config/mycustos.conf)`;
 - a key to change, even when commented out: `sed -i -E 's|^#?[[:space:]]*KEY=.*|KEY=value|' config/mycustos.conf`;
 - a missing key: `printf 'KEY=value\n' >> config/mycustos.conf`;
 - when `mycustos.local.conf` exists, every key fix targets it instead, since it holds

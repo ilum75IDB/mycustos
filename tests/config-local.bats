@@ -17,10 +17,10 @@ setup() {
   MYCUSTOS="$REPO/bin/mycustos"
 }
 
-# local LINE...: writes mycustos.local.conf (not writable by group or others).
+# local LINE...: writes mycustos.local.conf (mode 640, the widest accepted).
 local_conf() {
   printf '%s\n' "$@" > "$LOCAL"
-  chmod 644 "$LOCAL"
+  chmod 640 "$LOCAL"
 }
 
 load_rc() {
@@ -102,7 +102,16 @@ load_rc() {
   load_rc
   [ "$rc" -eq 1 ]
   run mc_test_errors
-  [ "$output" = "$LOCAL: writable by group or others (run: chmod go-w $LOCAL)" ]
+  [ "$output" = "$LOCAL: permissions too open: the group may only read it, others must have no access (run: chmod 640 $LOCAL)" ]
+}
+
+@test "a local file readable by others is refused" {
+  local_conf 'instance=db-a'
+  chmod 644 "$LOCAL"
+  load_rc
+  [ "$rc" -eq 1 ]
+  run mc_test_errors
+  [ "$output" = "$LOCAL: permissions too open: the group may only read it, others must have no access (run: chmod 640 $LOCAL)" ]
 }
 
 @test "a symbolic link as local file is refused, even a dangling one" {
@@ -126,7 +135,7 @@ load_rc() {
   mkdir -p "$BASE/etc"
   cp -p "$CONF" "$BASE/etc/db-b.conf"
   printf '%s\n' 'instance=db-b' > "$BASE/etc/db-b.local.conf"
-  chmod 644 "$BASE/etc/db-b.local.conf"
+  chmod 640 "$BASE/etc/db-b.local.conf"
   MC_OPT_CONFIG="$BASE/etc/db-b.conf"
   load_rc
   [ "$rc" -eq 0 ]
@@ -165,7 +174,7 @@ load_rc() {
 @test "the shipped local example loads on top of the shipped main example" {
   cp "$REPO/config/mycustos.conf.example" "$CONF"
   cp "$REPO/config/mycustos.local.conf.example" "$LOCAL"
-  chmod go-w "$CONF" "$LOCAL"
+  chmod 640 "$CONF" "$LOCAL"
   load_rc
   mc_test_errors
   [ "$rc" -eq 0 ]

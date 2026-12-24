@@ -22,8 +22,9 @@
 #
 # Each file decides where the data goes and which credentials are used, so it
 # must be safe even though it is never executed: a regular file (not a
-# symbolic link), owned by the running user or root, not writable by group or
-# others. Any violation is a configuration error.
+# symbolic link), owned by the running user or root, with permissions no wider
+# than 640: the group may only read it, others have no access at all. Any
+# violation is a configuration error.
 #
 # Precedence: command-line option > environment (MYCUSTOS_<KEY>) >
 # mycustos.local.conf > mycustos.conf > default.
@@ -262,8 +263,10 @@ _mc_config_safety() {
       MC_CONFIG_UNSAFE+=("$(mc_t cfg.unsafe_owner "${uid:-?}" "chown $(id -un) $q")")
     fi
   fi
-  if [ "${ls:5:1}" = w ] || [ "${ls:8:1}" = w ]; then
-    MC_CONFIG_UNSAFE+=("$(mc_t cfg.unsafe_perms "chmod go-w $q")")
+  # Mode string "-rw-r-----": group write and execute, then the three of others.
+  # An unreadable mode (empty string) is refused too.
+  if [ "${ls:5:5}" != '-----' ]; then
+    MC_CONFIG_UNSAFE+=("$(mc_t cfg.unsafe_perms "chmod 640 $q")")
   fi
   [ ${#MC_CONFIG_UNSAFE[@]} -eq 0 ]
 }

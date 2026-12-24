@@ -302,7 +302,7 @@ processes() {
   conf 'expect_hostname='
   local="$BASE/config/mycustos.local.conf"
   printf '%s\n' '# expect_port=3306' > "$local"
-  chmod 644 "$local"
+  chmod 640 "$local"
   server
   processes mysqld mariadbd
   preflight --test-connection
@@ -336,7 +336,10 @@ processes() {
   preflight
   [ "$status" -eq 3 ]
   [[ "$output" == *"FAIL  configuration file not found: $BASE/config/mycustos.conf"* ]]
-  [[ "$output" == *"-> cp -p -- $REPO/config/mycustos.conf.example $BASE/config/mycustos.conf"* ]]
+  [[ "$output" == *"-> (umask 027 && cp -- $REPO/config/mycustos.conf.example $BASE/config/mycustos.conf)"* ]]
+  # The suggested command creates a file that mycustos accepts.
+  eval "$(printf '%s\n' "$output" | sed -n 's/.*-> \((umask .*)\)$/\1/p')"
+  mc_config_load || { mc_test_errors; return 1; }
   [[ "$output" == *"Result: 0 OK, 0 warning(s), 1 failure(s)"* ]]
 }
 

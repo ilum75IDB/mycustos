@@ -1,5 +1,9 @@
 # mycustos configuration — copy to config/mycustos.conf and adapt.
 #
+#   chmod 640 config/mycustos.conf
+#
+# Wider permissions are refused: the group may only read it, others nothing.
+#
 # Format: key=value, one per line. This file is READ by mycustos, never
 # executed: no shell syntax, no variables except the four below, no inline
 # comments ("key=value # note" keeps "# note" in the value).

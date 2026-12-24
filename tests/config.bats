@@ -20,6 +20,7 @@ load_rc() {
 
 @test "the shipped example loads without errors" {
   cp "$REPO/config/mycustos.conf.example" "$BASE/config/mycustos.conf"
+  chmod 640 "$BASE/config/mycustos.conf"
   load_rc
   mc_test_errors
   [ "$rc" -eq 0 ]
@@ -92,6 +93,7 @@ load_rc() {
   printf '%s\r\n' '# comment' '' '  config_schema = 1  ' '   # indented comment' \
     'instance = "db-01"' "databases='app,crm'" > "$BASE/config/mycustos.conf"
   printf 'retention_days=3' >> "$BASE/config/mycustos.conf"   # no final newline
+  chmod 640 "$BASE/config/mycustos.conf"
   load_rc
   mc_test_errors
   [ "$rc" -eq 0 ]
@@ -209,6 +211,7 @@ load_rc() {
   mkdir -p "$BATS_TEST_TMPDIR/elsewhere"
   printf 'config_schema=1\ninstance=from-env\n' > "$BATS_TEST_TMPDIR/elsewhere/env.conf"
   printf 'config_schema=1\ninstance=from-option\n' > "$BATS_TEST_TMPDIR/elsewhere/opt.conf"
+  chmod 640 "$BATS_TEST_TMPDIR/elsewhere/env.conf" "$BATS_TEST_TMPDIR/elsewhere/opt.conf"
   MYCUSTOS_CONFIG_FILE="$BATS_TEST_TMPDIR/elsewhere/env.conf" load_rc
   [ "${MC_CONF[instance]}" = from-env ]
   [ "$MYCUSTOS_CONFIG" = "$(cd "$BATS_TEST_TMPDIR/elsewhere" && pwd -P)" ]

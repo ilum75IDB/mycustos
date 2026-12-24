@@ -54,7 +54,7 @@ help.opt.version=La fel ca "mycustos version"
 cfg.not_found=fișierul de configurare nu a fost găsit sau nu poate fi citit
 cfg.unsafe_symlink=trebuie să fie un fișier obișnuit, nu o legătură simbolică: indică fișierul real cu --config sau înlocuiește legătura cu o copie
 cfg.unsafe_owner=aparține uid-ului %s: trebuie să aparțină utilizatorului care rulează mycustos sau lui root (rulează: %s)
-cfg.unsafe_perms=poate fi scris de grup sau de alții (rulează: %s)
+cfg.unsafe_perms=permisiuni prea largi: grupul îl poate doar citi, ceilalți nu trebuie să aibă niciun acces (rulează: %s)
 cfg.expected_kv=se aștepta cheie=valoare
 cfg.unknown_key=cheie necunoscută: %s
 cfg.duplicate_key=cheie duplicată: %s (deja setată la linia %s)

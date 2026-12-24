@@ -4,7 +4,7 @@
 # Original project: https://github.com/ilum75IDB/mycustos
 #
 # core/config.sh: an unsafe mycustos.conf (symbolic link, foreign owner,
-# writable by group or others) is refused as a configuration error.
+# permissions wider than 640) is refused as a configuration error.
 
 load test_helper
 
@@ -28,10 +28,21 @@ load_rc() {
   [ "$rc" -eq 0 ]
 }
 
-@test "a file readable by everyone but writable only by the owner is accepted" {
-  chmod 644 "$CONF"
+@test "a file the group can only read is accepted" {
+  chmod 640 "$CONF"
   load_rc
+  mc_test_errors
   [ "$rc" -eq 0 ]
+}
+
+@test "any access for others, or more than read for the group, is refused" {
+  local mode
+  for mode in 644 604 602 601 660 620 650 666 777; do
+    chmod "$mode" "$CONF"
+    load_rc
+    [ "$rc" -eq 1 ] || { echo "accepted: $mode"; false; }
+    [ "$(mc_test_errors)" = "$CONF: permissions too open: the group may only read it, others must have no access (run: chmod 640 $CONF)" ] || { echo "$mode: $(mc_test_errors)"; false; }
+  done
 }
 
 @test "a symbolic link is refused, even to a safe file" {
@@ -58,7 +69,7 @@ load_rc() {
   load_rc
   [ "$rc" -eq 1 ]
   run mc_test_errors
-  [ "$output" = "$CONF: writable by group or others (run: chmod go-w $CONF)" ]
+  [ "$output" = "$CONF: permissions too open: the group may only read it, others must have no access (run: chmod 640 $CONF)" ]
 }
 
 @test "an other-writable file is refused" {
@@ -66,7 +77,7 @@ load_rc() {
   load_rc
   [ "$rc" -eq 1 ]
   run mc_test_errors
-  [[ "$output" == *"writable by group or others"* ]]
+  [[ "$output" == *"permissions too open"* ]]
 }
 
 @test "the suggested command quotes the path and really fixes the file" {
@@ -77,7 +88,7 @@ load_rc() {
   load_rc
   [ "$rc" -eq 1 ]
   fix=$(mc_test_errors | sed -n 's/.*(run: \(.*\))$/\1/p')
-  [ "$fix" = 'chmod go-w '"$(printf '%q' "$BASE/my conf/mycustos.conf")" ]
+  [ "$fix" = 'chmod 640 '"$(printf '%q' "$BASE/my conf/mycustos.conf")" ]
   eval "$fix"
   load_rc
   mc_test_errors
@@ -97,7 +108,7 @@ load_rc() {
   chmod 666 "$CONF"
   run mc_config_peek language
   [ "$status" -eq 1 ]
-  chmod 644 "$CONF"
+  chmod 640 "$CONF"
   run mc_config_peek language
   [ "$output" = it ]
 }
@@ -108,7 +119,7 @@ load_rc() {
     # shellcheck disable=SC2086  # "config show" is two words
     run "$MYCUSTOS" --home "$BASE" --lang en $cmd
     [ "$status" -eq 3 ] || { echo "$cmd: $status: $output"; false; }
-    [[ "$output" == *"writable by group or others"* ]] || { echo "$cmd: $output"; false; }
+    [[ "$output" == *"permissions too open"* ]] || { echo "$cmd: $output"; false; }
   done
 }
 
@@ -116,5 +127,5 @@ load_rc() {
   chmod 666 "$CONF"
   run "$MYCUSTOS" --home "$BASE" --lang it check-config
   [ "$status" -eq 3 ]
-  [[ "$output" == *"scrivibile dal gruppo o da altri (esegui: chmod go-w "* ]]
+  [[ "$output" == *"permessi troppo aperti: il gruppo può solo leggerlo, gli altri non devono avere alcun accesso (esegui: chmod 640 "* ]]
 }

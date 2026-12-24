@@ -54,7 +54,7 @@ help.opt.version=Wie "mycustos version"
 cfg.not_found=Konfigurationsdatei nicht gefunden oder nicht lesbar
 cfg.unsafe_symlink=muss eine reguläre Datei sein, kein symbolischer Link: gib mit --config die echte Datei an oder ersetze den Link durch eine Kopie
 cfg.unsafe_owner=gehört der UID %s: muss dem Benutzer gehören, der mycustos ausführt, oder root (ausführen: %s)
-cfg.unsafe_perms=für Gruppe oder andere beschreibbar (ausführen: %s)
+cfg.unsafe_perms=zu offene Zugriffsrechte: die Gruppe darf nur lesen, andere dürfen keinen Zugriff haben (ausführen: %s)
 cfg.expected_kv=Schlüssel=Wert erwartet
 cfg.unknown_key=unbekannter Schlüssel: %s
 cfg.duplicate_key=doppelter Schlüssel: %s (bereits in Zeile %s gesetzt)

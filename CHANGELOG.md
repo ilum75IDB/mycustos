@@ -29,7 +29,8 @@ and the project follows [Semantic Versioning](https://semver.org/).
 - `core/engine.sh`: the engine detection, shared by `preflight` and `inspect`.
 - Exit code `9`: wrong or unsupported target.
 - `core/config.sh`: an unsafe `mycustos.conf` is refused with exit `3` (symbolic
-  link, owner other than the running user or root, writable by group or others),
+  link, owner other than the running user or root, permissions wider than `640`: the
+  group may only read it, others have no access),
   with the `chmod`/`chown` that fixes it (#10).
 - Optional `mycustos.local.conf`, read after `mycustos.conf` and overriding it key
   by key, so the main file can be shared by every server and the local one holds
